@@ -1,3 +1,6 @@
 node_modules/
 sheetjs.tgz
 *.zip
+.vercel/
+.env
+.env.*

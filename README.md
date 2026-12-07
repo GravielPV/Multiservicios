@@ -2,6 +2,12 @@
 
 Panel web en español con administración y proyección. Servir la carpeta `dist` con cualquier servidor estático; por ejemplo `python -m http.server 5173 --directory dist`.
 
+## Desplegar en Vercel
+
+Importa el repositorio `GravielPV/Multiservicios` en Vercel. La configuración `vercel.json` publica directamente la carpeta `dist`, sin instalación ni compilación. No requiere variables de entorno. Cada actualización de la rama conectada puede desplegarse automáticamente con la integración Git de Vercel.
+
+Compartir el enlace permite abrir la aplicación, pero no comparte los registros: cada navegador conserva su propia cartera. Los datos guardados en el dominio anterior no se trasladan al dominio de Vercel. Exporta e importa los clientes para trasladarlos; el CSV no traslada el historial de cierres. No hay autenticación propia ni base de datos central; configura la protección de acceso en Vercel si la necesitas.
+
 ## Uso
 
 1. Usa **Importar Excel** para cargar una exportación de Multiservi (`.xlsx`, `.xls` o `.csv`, hasta 10 MB).
