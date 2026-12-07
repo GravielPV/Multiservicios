@@ -1,0 +1,38 @@
+const {JSDOM}=require('jsdom');
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const dom=new JSDOM(fs.readFileSync('dist/index.html','utf8'),{url:'http://localhost',runScripts:'outside-only'});
+const w=dom.window;w.confirm=()=>true;w.HTMLElement.prototype.scrollIntoView=()=>{};
+const run=s=>vm.runInContext(s,dom.getInternalVMContext()),$=id=>w.document.getElementById(id);
+run(fs.readFileSync('dist/xlsx.full.min.js','utf8'));
+run(fs.readFileSync('dist/app.js','utf8'));
+assert.equal($('rows').children.length,8);
+assert.equal(run("status({paid:false,due:dayOffset(-1)})"),'overdue');
+assert.equal(run("status({paid:false,due:localDay()})"),'pending');
+assert.equal(run("status({paid:true,due:dayOffset(-2)})"),'paid');
+assert.equal(run("validDate('2026-02-30')"),false);
+assert.equal(run("parseDate('07/12/2026')"),'2026-12-07');
+assert.equal(run("parseAmount('RD$ 2,500.50')"),2500.5);
+assert.equal(run("parseAmount('2.500,50')"),2500.5);
+assert.equal(run("parsePaid('Pendiente')"),false);
+assert.equal(run("parsePaid('otro')"),null);
+$('search').value='JOSE';$('search').dispatchEvent(new w.Event('input'));assert.equal($('rows').children.length,1);
+$('search').value='';$('search').dispatchEvent(new w.Event('input'));
+$('project').click();assert.equal($('projection').hidden,false);assert.ok(!$('projectionRows').textContent.includes('María'));assert.ok($('projectionRows').textContent.includes('JM-'));
+$('exitProjection').click();assert.equal($('projection').hidden,true);
+// Native modal methods are stubbed only for JSDOM, which has no dialog UI.
+w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
+w.HTMLDialogElement.prototype.close=function(){this.open=false};
+$('newClient').click();$('clientName').value='<img src=x onerror=alert(1)>';$('clientAmount').value='1200';$('clientDue').value=run('localDay()');$('clientForm').dispatchEvent(new w.Event('submit',{cancelable:true}));
+assert.equal(run('state.clients.length'),1);assert.equal(run('state.demo'),false);assert.equal($('rows').querySelector('img'),null);assert.ok(w.localStorage.getItem('jm-payments-v1'));
+$('rows').querySelector('[data-pay]').click();$('paymentForm').dispatchEvent(new w.Event('submit',{cancelable:true}));assert.equal(run('state.clients[0].paid'),true);assert.equal($('paidCount').textContent,'1');
+run(`workbook=XLSX.utils.book_new();XLSX.utils.book_append_sheet(workbook,XLSX.utils.aoa_to_sheet([['Nombre','Cuota','Vencimiento','Pagado'],['Cliente Excel',2500,46363,'si'],['Cliente Nuevo',1800,'2026-12-10','no']]),'Clientes');document.getElementById('importSheet').innerHTML='<option>Clientes</option>';setupMapping();`);
+assert.equal($('map_name').value,'0');assert.equal($('map_amount').value,'1');assert.equal($('map_due').value,'2');assert.equal($('map_paid').value,'3');
+$('confirmImport').click();assert.equal(run('state.clients.length'),2);assert.equal(run('state.clients[0].name'),'Cliente Excel');assert.equal(run('state.clients[0].paid'),true);
+$('importMode').value='append';$('confirmImport').click();assert.equal(run('state.clients.length'),2);
+run("sheetRows[1][2]='fecha incorrecta'");$('confirmImport').click();assert.ok($('importResult').textContent.includes('No se importó ninguna fila'));assert.equal(run('state.clients.length'),2);
+// XLSX binary round trip checks the bundled parser, not only row mapping.
+assert.equal(run("XLSX.read(XLSX.write(workbook,{type:'array',bookType:'xlsx'}),{type:'array'}).SheetNames[0]"),'Clientes');
+console.log('OK: estados, fechas, montos, búsqueda, proyección, alta, persistencia, pago, importación XLSX, duplicados y rechazo de filas inválidas.');
+dom.window.close();
