@@ -7,6 +7,7 @@ const w=dom.window;w.confirm=()=>true;w.HTMLElement.prototype.scrollIntoView=()=
 const run=s=>vm.runInContext(s,dom.getInternalVMContext()),$=id=>w.document.getElementById(id);
 run(fs.readFileSync('dist/xlsx.full.min.js','utf8'));
 run(fs.readFileSync('dist/app.js','utf8'));
+run(fs.readFileSync('dist/quincenas.js','utf8'));
 assert.equal($('rows').children.length,8);
 assert.equal(run("status({paid:false,due:dayOffset(-1)})"),'overdue');
 assert.equal(run("status({paid:false,due:localDay()})"),'pending');
@@ -34,5 +35,39 @@ $('importMode').value='append';$('confirmImport').click();assert.equal(run('stat
 run("sheetRows[1][2]='fecha incorrecta'");$('confirmImport').click();assert.ok($('importResult').textContent.includes('No se importó ninguna fila'));assert.equal(run('state.clients.length'),2);
 // XLSX binary round trip checks the bundled parser, not only row mapping.
 assert.equal(run("XLSX.read(XLSX.write(workbook,{type:'array',bookType:'xlsx'}),{type:'array'}).SheetNames[0]"),'Clientes');
-console.log('OK: estados, fechas, montos, búsqueda, proyección, alta, persistencia, pago, importación XLSX, duplicados y rechazo de filas inválidas.');
+// Separate columns and clickable details.
+run("selectedClose='all';filter='all';render()");$('project').click();
+assert.equal($('projectionRows').querySelectorAll('.board-column').length,3);
+$('projectionRows').querySelector('[data-detail]').click();
+assert.equal($('detailDialog').open,true);
+assert.ok($('detailBody').textContent.includes('Días de pago de la empresa'));
+$('detailDone').click();$('exitProjection').click();
+assert.equal(run("periodFor('2026-12-15').end"),'2026-12-15');
+assert.equal(run("periodFor('2026-12-16').end"),'2026-12-30');
+assert.equal(run("periodFor('2026-12-30').end"),'2026-12-30');
+assert.equal(run("periodFor('2026-12-31').end"),'2027-01-15');
+assert.equal(run("periodFor('2026-12-31').start"),'2026-12-31');
+assert.equal(run("periodFor('2026-02-28').end"),'2026-02-28');
+assert.equal(run("periodFor('2028-02-29').end"),'2028-02-29');
+assert.equal(run("periodFor('2026-03-01').start"),'2026-03-01');
+assert.equal(run("nextCompanyDay([5,20],'2026-12-07')"),'2026-12-20');
+assert.equal(run("nextCompanyDay([30],'2026-02-20')"),'2026-02-28');
+assert.equal(run("parseDays('15, 32')"),null);
+assert.equal(run("parseDays('5 y 20').join(',')"),'5,20');
+assert.equal(run("eventDay('2026-12-16T02:00:00Z')"),'2026-12-15');
+assert.equal(run("atClose({paid:true,paidAt:'2026-12-16T02:00:00Z'},'2026-12-15').paid"),true);
+assert.equal(run("atClose({paid:true,paidAt:'2026-12-16T05:00:00Z'},'2026-12-15').paid"),false);
+// Automatic close is idempotent and includes carried unpaid quotas.
+run(`selectedClose='';state.demo=false;state.closures=[];state.nextClose='2026-11-30';state.clients=[{id:'old-debt',ref:'JM-001',name:'Deuda anterior',company:'Empresa A',payDays:[5,20],due:'2026-11-10',amount:100,paid:false},{id:'old-paid',ref:'JM-002',name:'Pagado antes',due:'2026-11-10',amount:150,paid:true,paidAt:'2026-11-10T15:00:00Z'},{id:'new-quota',ref:'JM-003',name:'Cuota futura',due:'2026-12-10',amount:200,paid:false}];ensureClosures();`);
+assert.equal(run('state.closures.length'),1);
+assert.equal(run('state.closures[0].clients.length'),1);
+assert.equal(run('state.closures[0].clients[0].id'),'old-debt');
+run('ensureClosures()');assert.equal(run('state.closures.length'),1);
+run("state.clients[0].paid=true;state.clients[0].paidAt='2026-12-07T15:00:00Z'");
+assert.equal(run('state.closures[0].clients[0].paid'),false);
+run("selectedClose='2026-11-30';render()");assert.equal($('totalCount').textContent,'1');assert.equal($('newClient').disabled,true);assert.equal($('rows').querySelector('[data-pay]'),null);
+run("showDetail('old-debt')");assert.ok($('detailBody').textContent.includes('20 días de atraso'));$('detailDone').click();
+run("selectedClose='';render()");assert.equal($('totalCount').textContent,'2');assert.equal($('newClient').disabled,false);
+run("selectedClose='all';render();showDetail('old-debt')");assert.equal($('detailName').textContent,'Deuda anterior');$('detailDone').click();
+console.log('OK: pagos, importación Excel, columnas ordenadas, detalles, días por empresa, cierres idempotentes, historial inmutable, arrastre de deudas, febrero, día 31 y zona horaria.');
 dom.window.close();

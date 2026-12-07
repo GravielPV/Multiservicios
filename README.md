@@ -8,7 +8,16 @@ Panel web en español con administración y proyección. Servir la carpeta `dist
 2. Selecciona hoja, fila de encabezados y columnas: nombre, cuota, vencimiento y estado opcional.
 3. Revisa y confirma la importación. Reemplazar sustituye la lista; agregar omite filas idénticas y agrega las distintas. Exporta una copia antes de reemplazar.
 4. **Registrar pago** marca una cuota completa. **Editar** permite corregirla y preparar la cuota siguiente.
-5. **Abrir proyección** muestra los tres colores y rota páginas cada 12 segundos. Muestra códigos por defecto; permite mostrar nombres y activar pantalla completa.
+5. **Abrir proyección** separa atrasados, pendientes y pagados en tres columnas, ordenadas por vencimiento. Rota páginas cada 12 segundos y pausa mientras hay un detalle abierto. Muestra códigos por defecto; permite mostrar nombres y activar pantalla completa.
+6. Selecciona una fila o tarjeta para consultar empresa, días de pago, próxima fecha de pago de la empresa, cuota y quincena. En **Editar**, configura empresa y días separados por coma. Cambiar los días de una empresa actualiza los clientes actuales de esa empresa; los cierres guardados conservan su información.
+
+## Cierres quincenales
+
+El panel cierra el 15 y el 30. Febrero cierra el último día, incluido el 29 en años bisiestos. El día 31 inicia la quincena siguiente. Los días de pago de cada empresa son independientes del cierre. Los días de pago que no existen en un mes se ajustan al último día.
+
+El cierre se genera una vez que pasa su fecha al abrir el panel o mediante la actualización de cada minuto mientras permanece abierto. Conserva una copia para consultar en **Consultar período**, sin modificarla al registrar pagos posteriores. Los registros vencidos sin pagar se arrastran; las cuotas futuras esperan su quincena. **Toda la cartera** permite consultar también las cuotas futuras y las ya pagadas de períodos anteriores.
+
+No hay tareas de servidor cuando el panel está cerrado: al volver a abrir, los cierres pendientes se generan con los registros disponibles, no con una reconstrucción contable de cambios pasados. El historial comienza al activar esta versión. Importaciones, ediciones o eliminaciones anteriores a un cierre pueden afectar qué registros están disponibles en ese momento. No genera automáticamente cuotas nuevas ni modifica el sistema Multiservi. Exportar CSV descarga la vista seleccionada con empresa y días de pago; no respalda todo el historial de cierres.
 
 Verde: cuota pagada. Rojo: cuota sin pagar con fecha anterior al día actual. Amarillo: cuota sin pagar que vence hoy o después. Fechas calculadas en America/Santo_Domingo. Moneda DOP. Una cuota por registro; no se calculan intereses, abonos ni contabilidad del préstamo.
 
