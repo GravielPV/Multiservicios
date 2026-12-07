@@ -20,7 +20,9 @@ assert.equal(run("parsePaid('Pendiente')"),false);
 assert.equal(run("parsePaid('otro')"),null);
 $('search').value='JOSE';$('search').dispatchEvent(new w.Event('input'));assert.equal($('rows').children.length,1);
 $('search').value='';$('search').dispatchEvent(new w.Event('input'));
-$('project').click();assert.equal($('projection').hidden,false);assert.ok(!$('projectionRows').textContent.includes('María'));assert.ok($('projectionRows').textContent.includes('JM-'));
+$('project').click();assert.equal($('projection').hidden,false);assert.equal($('showNames').checked,true);assert.ok($('projectionRows').textContent.includes('María Rodríguez'));assert.ok($('projectionRows').textContent.includes('Comercial La Esperanza'));assert.ok($('projectionRows').textContent.includes('JM-'));
+$('showNames').checked=false;$('showNames').dispatchEvent(new w.Event('change'));assert.ok(!$('projectionRows').textContent.includes('María Rodríguez'));
+$('showNames').checked=true;$('showNames').dispatchEvent(new w.Event('change'));
 $('exitProjection').click();assert.equal($('projection').hidden,true);
 // Native modal methods are stubbed only for JSDOM, which has no dialog UI.
 w.HTMLDialogElement.prototype.showModal=function(){this.open=true};

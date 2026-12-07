@@ -14,7 +14,7 @@ Compartir el enlace permite abrir la aplicación, pero no comparte los registros
 2. Selecciona hoja, fila de encabezados y columnas: nombre, cuota, vencimiento y estado opcional.
 3. Revisa y confirma la importación. Reemplazar sustituye la lista; agregar omite filas idénticas y agrega las distintas. Exporta una copia antes de reemplazar.
 4. **Registrar pago** marca una cuota completa. **Editar** permite corregirla y preparar la cuota siguiente.
-5. **Abrir proyección** separa atrasados, pendientes y pagados en tres columnas, ordenadas por vencimiento. Rota páginas cada 12 segundos y pausa mientras hay un detalle abierto. Muestra códigos por defecto; permite mostrar nombres y activar pantalla completa.
+5. **Abrir proyección** separa atrasados, pendientes y pagados en tres columnas, ordenadas por vencimiento. Rota páginas cada 12 segundos y pausa mientras hay un detalle abierto. Muestra por defecto el nombre del trabajador y su empresa; el código queda como referencia secundaria. Permite ocultar nombres y activar pantalla completa.
 6. Selecciona una fila o tarjeta para consultar empresa, días de pago, próxima fecha de pago de la empresa, cuota y quincena. En **Editar**, configura empresa y días separados por coma. Cambiar los días de una empresa actualiza los clientes actuales de esa empresa; los cierres guardados conservan su información.
 
 ## Cierres quincenales
