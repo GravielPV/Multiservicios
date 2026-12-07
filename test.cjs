@@ -8,6 +8,7 @@ const run=s=>vm.runInContext(s,dom.getInternalVMContext()),$=id=>w.document.getE
 run(fs.readFileSync('dist/xlsx.full.min.js','utf8'));
 run(fs.readFileSync('dist/app.js','utf8'));
 run(fs.readFileSync('dist/quincenas.js','utf8'));
+run(fs.readFileSync('dist/empresas.js','utf8'));
 assert.equal($('rows').children.length,8);
 assert.equal(run("status({paid:false,due:dayOffset(-1)})"),'overdue');
 assert.equal(run("status({paid:false,due:localDay()})"),'pending');
@@ -71,5 +72,16 @@ run("selectedClose='2026-11-30';render()");assert.equal($('totalCount').textCont
 run("showDetail('old-debt')");assert.ok($('detailBody').textContent.includes('20 días de atraso'));$('detailDone').click();
 run("selectedClose='';render()");assert.equal($('totalCount').textContent,'2');assert.equal($('newClient').disabled,false);
 run("selectedClose='all';render();showDetail('old-debt')");assert.equal($('detailName').textContent,'Deuda anterior');$('detailDone').click();
-console.log('OK: pagos, importación Excel, columnas ordenadas, detalles, días por empresa, cierres idempotentes, historial inmutable, arrastre de deudas, febrero, día 31 y zona horaria.');
+run(`state=reconcileRelations({...state,demo:false,companies:[],clients:[{id:'loan1',ref:'JM-001',name:'Ana Pérez',employeeCode:'EMP-01',company:'Empresa Norte',payDays:[5,20],due:'2026-12-10',amount:100,paid:false},{id:'loan2',ref:'JM-002',name:'Ana Pérez',employeeCode:'EMP-01',company:' empresa norte ',payDays:[5,20],due:'2026-12-20',amount:150,paid:false},{id:'loan3',ref:'JM-003',name:'Luis Pérez',company:'Empresa Norte',payDays:[5,20],due:'2026-12-10',amount:200,paid:true},{id:'loan4',ref:'JM-004',name:'Sin empresa',company:'',due:'2026-12-10',amount:100,paid:false}]});render();`);
+assert.equal(run('state.companies.length'),1);assert.equal(run('state.employees.length'),3);
+assert.equal($('companyTotal').textContent,'1');assert.equal($('employeeTotal').textContent,'3');assert.equal($('unassignedTotal').textContent,'1');
+assert.equal(run('state.clients[0].employeeId===state.clients[1].employeeId'),true);
+assert.equal(run('state.clients[0].companyId===state.clients[1].companyId'),true);
+$('companyGrid').querySelector('[data-company]').click();assert.ok($('companyRoster').textContent.includes('2 empleados · 3 cuotas'));
+$('companyRoster').querySelector('[data-worker]').click();assert.equal($('workerLoansBody').querySelectorAll('[data-loan]').length,2);$('closeWorkerLoans').click();
+run('editCompany(state.companies[0].id)');$('companyName').value='Empresa Renombrada';$('companyPayDays').value='15,30';$('companyForm').dispatchEvent(new w.Event('submit',{cancelable:true}));
+assert.equal(run('state.companies.length'),1);assert.equal(run('state.clients[0].company'),'Empresa Renombrada');assert.equal(run('state.clients[1].payDays.join(",")'),'15,30');
+assert.ok(JSON.parse(w.localStorage.getItem('jm-payments-v1')).companies[0].id);
+$('newCompany').click();$('companyName').value='EMPRESA RENOMBRADA';$('companyPayDays').value='5,20';$('companyForm').dispatchEvent(new w.Event('submit',{cancelable:true}));assert.equal(run('state.companies.length'),1);$('cancelCompanyDialog').click();
+console.log('OK: pagos, Excel, proyección, cierres, empresas, relaciones persistentes, empleados únicos con varias cuotas, empleados sin empresa y actualización de nómina.');
 dom.window.close();

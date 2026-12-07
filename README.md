@@ -17,7 +17,15 @@ Compartir el enlace permite abrir la aplicación, pero no comparte los registros
 5. **Abrir proyección** separa atrasados, pendientes y pagados en tres columnas, ordenadas por vencimiento. Rota páginas cada 12 segundos y pausa mientras hay un detalle abierto. Muestra por defecto el nombre del trabajador y su empresa; el código queda como referencia secundaria. Permite ocultar nombres y activar pantalla completa.
 6. Selecciona una fila o tarjeta para consultar empresa, días de pago, próxima fecha de pago de la empresa, cuota y quincena. En **Editar**, configura empresa y días separados por coma. Cambiar los días de una empresa actualiza los clientes actuales de esa empresa; los cierres guardados conservan su información.
 
-## Cierres quincenales
+## Empresas y empleados
+
+La sección **Empresas y trabajadores** muestra el total de empresas registradas, empleados con préstamos y empleados sin empresa. Cada empresa tiene un ID estable, nombre, días de pago y contacto opcional. Su tarjeta muestra empleados únicos, cuotas registradas, cuotas pendientes por cobrar y atrasos de toda la cartera, independientemente del filtro de quincena.
+
+Selecciona una empresa para ver sus trabajadores y sus cuotas, agregar un trabajador o editar sus datos. Los días de pago y cambios de nombre se aplican a los registros actuales relacionados; los cierres anteriores conservan sus copias. Los datos existentes se migran automáticamente y se mantienen los importes y pagos.
+
+Cada registro financiero sigue representando una cuota. Para relacionar varias cuotas con el mismo empleado usa un **código de empleado único** en toda la cartera. Sin código, cada registro conserva una identidad distinta: no se combinan personas solo por tener el mismo nombre. El código puede importarse con la columna opcional `codigo_empleado` y se conserva al exportar CSV. Las empresas se relacionan por ID y los nombres importados se normalizan para evitar duplicados por mayúsculas, acentos o espacios. Las empresas no se eliminan al reemplazar las cuotas mediante una importación.
+
+## Calendario de cierres
 
 El panel cierra el 15 y el 30. Febrero cierra el último día, incluido el 29 en años bisiestos. El día 31 inicia la quincena siguiente. Los días de pago de cada empresa son independientes del cierre. Los días de pago que no existen en un mes se ajustan al último día.
 
